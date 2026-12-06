@@ -21,4 +21,16 @@ class Ayarlar {
 
   // DOLDUR 5: çatal (lift) topic'i, robotta hazır olunca
   static const String catalTopic = '';
+
+  // Kamera yayını (robotta web_video_server çalışıyor olmalı)
+  static const int kameraPort = 8080;
+
+  // DOLDUR 6: kamera görüntü topic'i (örn. /camera/image_raw)
+  static const String kameraTopic = '';
+
+  // DOLDUR 7: robot durum topic'i (referans projede /robot_status)
+  static const String durumTopic = '';
+
+  // DOLDUR 8: durum mesajının tipi (referans projede marco_msgs/msg/RobotStatus)
+  static const String durumTip = '';
 }

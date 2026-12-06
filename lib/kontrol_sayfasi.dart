@@ -8,6 +8,7 @@ import 'package:flutter/services.dart'; // klavye tuşları için
 import 'ayarlar.dart';
 import 'ros_baglanti.dart';
 import 'widgets/baglanti_cubugu.dart';
+import 'widgets/kamera_goruntusu.dart';
 import 'widgets/kontrol_butonu.dart';
 
 class KontrolSayfasi extends StatefulWidget {
@@ -122,6 +123,14 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
     _ros.hareketGonder(0, 0);
   }
 
+  // Kamera yayınının adresi. Robota bağlı değilsek ya da topic boşsa null
+  // (o zaman ekranda "Kamera bağlı değil" yazar).
+  String? get _kameraAdresi {
+    final ip = _ipKutusu.text.trim();
+    if (!_ros.bagli || ip.isEmpty || Ayarlar.kameraTopic.isEmpty) return null;
+    return 'http://$ip:${Ayarlar.kameraPort}/stream?topic=${Ayarlar.kameraTopic}';
+  }
+
   // DOLDUR 5: çatal komutları robota henüz gitmiyor, sadece ekrana yazıyor
   void _catal(String ad) => setState(() => _catalDurum = ad);
 
@@ -148,7 +157,14 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
         behavior: HitTestBehavior.opaque,
         onTap: () => FocusScope.of(context).unfocus(),
         child: Center(
-        child: Column(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // SOLDA: robot kamerası
+            KameraGoruntusu(adres: _kameraAdresi),
+            const SizedBox(width: 40),
+            // SAĞDA: bağlantı + kontroller
+            Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             BaglantiCubugu(ipKutusu: _ipKutusu, bagli: _ros.bagli, baglan: _baglan),
@@ -187,6 +203,8 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
                 ),
               ],
             ),
+          ],
+        ),
           ],
         ),
       ),

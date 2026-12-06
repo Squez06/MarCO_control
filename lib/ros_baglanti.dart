@@ -11,7 +11,11 @@ class RosBaglanti {
   bool bagli = false;
 
   // ws://IP:9090 adresine bağlanır. Başarılıysa true döner.
-  Future<bool> baglan(String ip, {void Function()? koptu}) async {
+  Future<bool> baglan(
+    String ip, {
+    void Function()? koptu,
+    void Function(Map<String, dynamic> durum)? durumGeldi,
+  }) async {
     kapat();
     try {
       final kanal = WebSocketChannel.connect(
@@ -28,9 +32,27 @@ class RosBaglanti {
         }),
       );
 
-      // bağlantı koparsa haber ver
+      // rosbridge'e "bu topic'ten gelen mesajları bana yolla" diyoruz
+      if (Ayarlar.durumTopic.isNotEmpty) {
+        kanal.sink.add(
+          jsonEncode({
+            'op': 'subscribe',
+            'topic': Ayarlar.durumTopic,
+            'type': Ayarlar.durumTip,
+            'throttle_rate': 200, // en fazla saniyede 5 mesaj
+          }),
+        );
+      }
+
+      // Robottan gelen her mesaj buraya düşer. Durum mesajıysa ekrana ilet.
+      // Bağlantı koparsa onDone çalışır.
       kanal.stream.listen(
-        (_) {},
+        (gelen) {
+          final veri = jsonDecode(gelen as String);
+          if (veri['op'] == 'publish' && veri['topic'] == Ayarlar.durumTopic) {
+            durumGeldi?.call(Map<String, dynamic>.from(veri['msg']));
+          }
+        },
         onDone: () {
           bagli = false;
           koptu?.call();
