@@ -14,21 +14,28 @@ class RosBaglanti {
   Future<bool> baglan(String ip, {void Function()? koptu}) async {
     kapat();
     try {
-      final kanal = WebSocketChannel.connect(Uri.parse('ws://$ip:${Ayarlar.port}'));
+      final kanal = WebSocketChannel.connect(
+        Uri.parse('ws://$ip:${Ayarlar.port}'),
+      );
       await kanal.ready; // bağlantı kurulamazsa burada hata atar
 
       // rosbridge'e "bu topic'e mesaj göndereceğim" diyoruz
-      kanal.sink.add(jsonEncode({
-        'op': 'advertise',
-        'topic': Ayarlar.hareketTopic,
-        'type': 'geometry_msgs/msg/Twist',
-      }));
+      kanal.sink.add(
+        jsonEncode({
+          'op': 'advertise',
+          'topic': Ayarlar.hareketTopic,
+          'type': 'geometry_msgs/msg/Twist',
+        }),
+      );
 
       // bağlantı koparsa haber ver
-      kanal.stream.listen((_) {}, onDone: () {
-        bagli = false;
-        koptu?.call();
-      });
+      kanal.stream.listen(
+        (_) {},
+        onDone: () {
+          bagli = false;
+          koptu?.call();
+        },
+      );
 
       _kanal = kanal;
       bagli = true;
@@ -41,14 +48,16 @@ class RosBaglanti {
   // Hız mesajı (Twist) gönderir: ileri = m/s, don = rad/s
   void hareketGonder(double ileri, double don) {
     if (!bagli) return;
-    _kanal!.sink.add(jsonEncode({
-      'op': 'publish',
-      'topic': Ayarlar.hareketTopic,
-      'msg': {
-        'linear': {'x': ileri, 'y': 0.0, 'z': 0.0},
-        'angular': {'x': 0.0, 'y': 0.0, 'z': don},
-      },
-    }));
+    _kanal!.sink.add(
+      jsonEncode({
+        'op': 'publish',
+        'topic': Ayarlar.hareketTopic,
+        'msg': {
+          'linear': {'x': ileri, 'y': 0.0, 'z': 0.0},
+          'angular': {'x': 0.0, 'y': 0.0, 'z': don},
+        },
+      }),
+    );
   }
 
   void kapat() {

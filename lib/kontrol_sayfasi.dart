@@ -1,5 +1,7 @@
 // Ana ekran: parçaları (bağlantı çubuğu + butonlar) bir araya getirir.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'ayarlar.dart';
@@ -18,25 +20,44 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
   final _ros = RosBaglanti();
   final _ipKutusu = TextEditingController(text: Ayarlar.robotIp);
   String _sonKomut = 'Henüz komut yok';
+  Timer? _tekrar; // basılı tutarken komutu tekrar tekrar gönderen saat
 
   Future<void> _baglan() async {
-    await _ros.baglan(_ipKutusu.text.trim(), koptu: () => setState(() {}));
+    await _ros.baglan(_ipKutusu.text.trim(), koptu: () {
+      _tekrar?.cancel(); // bağlantı koptu: göndermeyi bırak
+      setState(() {});
+    });
     setState(() {}); // ışığı güncelle
   }
 
-  // Komutu ekrana yaz ve robota hız olarak gönder
+  // Butona basınca: komutu hemen gönder, sonra basılı kaldıkça her
+  // Ayarlar.tekrarMs (100 ms) aralıkla tekrar gönder. Robot bu mesajlar
+  // gelmezse (bağlantı koparsa) kendi kendine durabilir.
   void _komut(String ad, double ileri, double don) {
+    _tekrar?.cancel(); // önceki tekrar varsa durdur
     setState(() => _sonKomut = ad);
     _ros.hareketGonder(ileri, don);
+    _tekrar = Timer.periodic(
+      const Duration(milliseconds: Ayarlar.tekrarMs),
+      (_) => _ros.hareketGonder(ileri, don),
+    );
   }
 
-  void _dur() => _komut('DUR', 0, 0);
+  // Bırakınca: tekrarı durdur ve bir kez sıfır hız gönder
+  void _dur() {
+    _tekrar?.cancel();
+    _tekrar = null;
+    setState(() => _sonKomut = 'DUR');
+    _ros.hareketGonder(0, 0);
+  }
 
   // DOLDUR 5: çatal komutları robota henüz gitmiyor, sadece ekrana yazıyor
   void _catal(String ad) => setState(() => _sonKomut = ad);
 
   @override
   void dispose() {
+    _tekrar?.cancel();
+    _ros.hareketGonder(0, 0); // ekran kapanırken robotu durdur
     _ros.kapat();
     _ipKutusu.dispose();
     super.dispose();

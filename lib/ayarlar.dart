@@ -16,6 +16,9 @@ class Ayarlar {
   // DOLDUR 4: dönme hızı (rad/s)
   static const double donus = 0.0;
 
+  // Basılı tutarken komutun kaç ms'de bir tekrar gideceği (100 ms = saniyede 10)
+  static const int tekrarMs = 100;
+
   // DOLDUR 5: çatal (lift) topic'i, robotta hazır olunca
   static const String catalTopic = '';
 }
