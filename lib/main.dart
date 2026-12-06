@@ -41,15 +41,27 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
   }
 
   // Tekrar tekrar kullandığımız kare buton
-  Widget _buton(IconData ikon, String komut) {
+  // Basılı tutulunca komut, bırakılınca durdurma gönderen buton
+  Widget _buton(
+    IconData ikon,
+    String komut, {
+    Color renk = Colors.orange,
+    String birakinca = 'DUR',
+  }) {
     return Padding(
       padding: const EdgeInsets.all(6),
-      child: SizedBox(
-        width: 90,
-        height: 90,
-        child: ElevatedButton(
-          onPressed: () => _komutGonder(komut),
-          child: Icon(ikon, size: 40),
+      child: Listener(
+        onPointerDown: (_) => _komutGonder(komut), // parmak/fare bastı
+        onPointerUp: (_) => _komutGonder(birakinca), // bıraktı
+        onPointerCancel: (_) => _komutGonder(birakinca), // kaydı/iptal
+        child: Container(
+          width: 90,
+          height: 90,
+          decoration: BoxDecoration(
+            color: renk,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Icon(ikon, size: 40, color: Colors.white),
         ),
       ),
     );
@@ -76,7 +88,7 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _buton(Icons.arrow_back, 'SOL'),
-                        _buton(Icons.stop, 'DUR'),
+                        _buton(Icons.stop, 'DUR', renk: Colors.red),
                         _buton(Icons.arrow_forward, 'SAĞ'),
                       ],
                     ),
@@ -88,8 +100,18 @@ class _KontrolSayfasiState extends State<KontrolSayfasi> {
                 Column(
                   children: [
                     const Text('Çatal', style: TextStyle(fontSize: 18)),
-                    _buton(Icons.keyboard_double_arrow_up, 'KALDIR'),
-                    _buton(Icons.keyboard_double_arrow_down, 'İNDİR'),
+                    _buton(
+                      Icons.keyboard_double_arrow_up,
+                      'KALDIR',
+                      renk: Colors.blue,
+                      birakinca: 'ÇATAL DUR',
+                    ),
+                    _buton(
+                      Icons.keyboard_double_arrow_down,
+                      'İNDİR',
+                      renk: Colors.blue,
+                      birakinca: 'ÇATAL DUR',
+                    ),
                   ],
                 ),
               ],
